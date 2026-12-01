@@ -209,9 +209,17 @@ read_number_line(IOSTREAM *in, charbuf *cb)
 		 *	      ERRORS		*
 		 *******************************/
 
+/* If the stream is in error state, the read failed due to an I/O error
+   or an exception raised while waiting for input (e.g., unwind(halt(_))
+   from halt/1).  Do not raise a protocol error in that case, such that
+   PL_release_stream() reports the real problem.
+*/
+
 static bool
 protocol_error(IOSTREAM *in, const char *msg)
-{ return PL_syntax_error(msg, in),false;
+{ if ( Sferror(in) )
+    return false;
+  return PL_syntax_error(msg, in),false;
 }
 
 static bool
@@ -1178,8 +1186,8 @@ redis_read_msg(term_t from, term_t msgin, term_t msgout,
     rc = ( redis_read_stream(in, msg, error, tail, &rt[0], 0) &&
 	   PL_unify_nil(tail) );
 
-    if ( rc )
-      rc = PL_release_stream(in);
+    if ( rc || Sferror(in) )
+      rc = PL_release_stream(in) && rc;
     else
       PL_release_stream_noerror(in);
 
@@ -1231,8 +1239,8 @@ redis_resync(term_t from, term_t Magic)
       }
     }
 
-    if ( rc )
-      rc = PL_release_stream(in);
+    if ( rc || Sferror(in) )
+      rc = PL_release_stream(in) && rc;
     else
       PL_release_stream_noerror(in);
 
