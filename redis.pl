@@ -995,12 +995,17 @@ redis_set_hash(Redis, Key, Dict) :-
 %   list of _pairs_. When translating to an array, this is always a list
 %   of alternating keys and values.
 %
-%   @arg Tag is the SWI-Prolog dict tag.
+%   @arg Tag is the SWI-Prolog dict tag.  When translating to a dict
+%   and Tag is unbound, the tag is `#`.
 
 redis_array_dict(Array, Tag, Dict) :-
     nonvar(Array),
     !,
     array_to_pairs(Array, Pairs),
+    (   var(Tag)
+    ->  Tag = #
+    ;   true
+    ),
     dict_pairs(Dict, Tag, Pairs).
 redis_array_dict(TwoList, Tag, Dict) :-
     dict_pairs(Dict, Tag, Pairs),

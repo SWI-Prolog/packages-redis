@@ -459,6 +459,7 @@ dict_from_pairs(term_t map, term_t pairs)
     pred = PL_predicate("dict_pairs", 3, "system");
 
   return ( PL_put_term(av+0, map) &&
+	   PL_put_atom_chars(av+1, "#") &&
 	   PL_put_term(av+2, pairs) &&
 	   PL_call_predicate(NULL, PL_Q_PASS_EXCEPTION, pred, av) );
 }

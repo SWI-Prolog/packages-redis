@@ -457,17 +457,17 @@ test(list_long, L == List) :-
         ], [test_list]).
 
 % Hash transfer
-test(empty_hash, Reply =@= _{}) :-
+test(empty_hash, Reply == #{}) :-
     run([ exists(test_no_hash) - 0,
           call(redis_get_hash(test_redis, test_no_hash, Reply))
         ], [test_no_hash]).
-test(one_hash, Reply =@= _{name:'Jan Wielemaker'}) :-
+test(one_hash, Reply == #{name:'Jan Wielemaker'}) :-
     run([ hset(test_hash,
                name, 'Jan Wielemaker') - 1,
           call(redis_get_hash(test_redis, test_hash, Reply))
         ], [test_hash]).
-test(trip_hash, Reply =@= Hash) :-
-    Hash = _{ name: 'Jan Wielemaker',
+test(trip_hash, Reply == Hash) :-
+    Hash = #{ name: 'Jan Wielemaker',
               status: 'Testing'
             },
     run([ call(redis_set_hash(test_redis, test_hash, Hash)),
@@ -559,12 +559,12 @@ xprimes(Low, High) :-
     listen_primes(alice),
     forall(between(Low, High, I),
            add_candidate(I, test_primes)),
-    xadd(test_redis, test_candidates, _, _{leave:bob}),
-    xadd(test_redis, test_candidates, _, _{leave:alice}).
+    xadd(test_redis, test_candidates, _, #{leave:bob}),
+    xadd(test_redis, test_candidates, _, #{leave:alice}).
 
 add_candidate(I, Into) :-
     get_time(Now),
-    xadd(test_redis, test_candidates, _, _{candidate:I, time:Now, drain:Into}).
+    xadd(test_redis, test_candidates, _, #{candidate:I, time:Now, drain:Into}).
 
 listen_primes(Consumer) :-
     thread_create(xlisten_group(test_redis,
@@ -656,7 +656,7 @@ test(as_rat, [ cleanup(rcleanup(test_redis, [test_type])),
     expects_rat(auto, "1r3"),
     expect_error(integer, type_error(integer, "1r3")).
 test(hash, [ cleanup(rcleanup(test_redis, [test_type])),
-             Reply =@= _{i:42,42:i,bn:Big,'1267650600228229401496703205376':bn,
+             Reply == #{i:42,42:i,bn:Big,'1267650600228229401496703205376':bn,
                          pi:3.14, name:'Bob'},
              condition(current_prolog_flag(bounded, false))
            ]) :-
