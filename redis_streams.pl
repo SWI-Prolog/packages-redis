@@ -401,7 +401,7 @@ xbroadcast_group(Connection, Stream, Id, Dict, Options) :-
     option(group(Group-Consumer), Options),
     redis_id(Connection, RedisId),
     (   catch(broadcast_request(redis_consume(Stream, Dict,
-                                              _{redis:RedisId,
+                                              #{redis:RedisId,
                                                 message:Id,
                                                 group:Group,
                                                 consumer:Consumer})),

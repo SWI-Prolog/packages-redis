@@ -31,5 +31,5 @@ rlist_id(Id) :-
 
 add_candidate(I, Into) :-
     get_time(Now),
-    xadd(test, candidates, _, _{candidate:I, time:Now, drain:Into}).
+    xadd(test, candidates, _, #{candidate:I, time:Now, drain:Into}).
 
